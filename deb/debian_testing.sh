@@ -260,7 +260,7 @@ plymouth-set-default-theme spinner -R
 ###############################################
 # Multimedia
 ###############################################
-apt_install ffmpeg gstreamer1.0-libav gstreamer1.0-plugins-{bad,ugly} lsp-plugins-lv2
+apt_install ffmpeg ffmpegthumbnailer gstreamer1.0-libav gstreamer1.0-plugins-{bad,ugly} lsp-plugins-lv2
 
 ###############################################
 # Fonts & Icons
