@@ -42,6 +42,7 @@ case "$DISTRO" in
             gnome-themes-extra \
             gnome-shell-extension-system-monitor \
             gnome-shell-extension-dash-to-panel \
+            gnome-shell-extension-desktop-icons-ng \
             low-memory-monitor
         ;;
 
