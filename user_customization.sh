@@ -64,35 +64,25 @@ install_if_changed() {
 ###############################################
 # Required paths and folders
 ###############################################
+FASTGATE_MEDIA_DIR="$HOME/Fastgate/Media"
+OLD_VIDEOS="$(xdg-user-dir VIDEOS)"   # read before the update can reset it
 xdg-user-dirs-update
 
-FASTGATE_MEDIA_DIR="$HOME/Fastgate/Media"
-USE_FASTGATE_MEDIA=false
+# True if ~/Videos is a symlink to the Fastgate media folder
+is_fastgate_link() {
+	[[ -L "$HOME/Videos" && "$(readlink -m "$HOME/Videos")" == "$(readlink -m "$FASTGATE_MEDIA_DIR")" ]]
+}
 
-if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
-	USE_FASTGATE_MEDIA=true
-elif [[ -L "$HOME/Videos" ]]; then
-	VIDEO_LINK_TARGET="$(readlink "$HOME/Videos")"
-	if [[ "${VIDEO_LINK_TARGET%/}" == "$FASTGATE_MEDIA_DIR" ]]; then
-		USE_FASTGATE_MEDIA=true
+if [[ "${RUN_FASTGATE:-}" =~ ^[Yy]$ || "$OLD_VIDEOS" == "$FASTGATE_MEDIA_DIR" ]] || is_fastgate_link; then
+	if [[ -d "$FASTGATE_MEDIA_DIR" ]] && findmnt -no FSTYPE -T "$FASTGATE_MEDIA_DIR" | grep -qxE 'cifs|smb3'; then
+		is_fastgate_link && rm "$HOME/Videos"
+		xdg-user-dirs-update --set VIDEOS "$FASTGATE_MEDIA_DIR"
+		echo "Videos directory configured: $FASTGATE_MEDIA_DIR"
+	else
+		echo "Fastgate not mounted - skipping Videos setup" >&2
+		# Restore the previous setting, if there was one
+		[[ "$OLD_VIDEOS" != "$HOME" ]] && xdg-user-dirs-update --set VIDEOS "$OLD_VIDEOS"
 	fi
-fi
-
-if [[ "$USE_FASTGATE_MEDIA" == true ]]; then
-	if [[ ! -d "$FASTGATE_MEDIA_DIR" ]]; then
-		echo "Fastgate media directory not found: $FASTGATE_MEDIA_DIR" >&2
-		exit 1
-	fi
-
-	xdg-user-dirs-update --set VIDEOS "$FASTGATE_MEDIA_DIR"
-
-	if [[ -L "$HOME/Videos" ]]; then
-		VIDEO_LINK_TARGET="$(readlink "$HOME/Videos")"
-		if [[ "${VIDEO_LINK_TARGET%/}" == "$FASTGATE_MEDIA_DIR" ]]; then
-			rm "$HOME/Videos"
-		fi
-	fi
-	echo "Videos directory configured: $FASTGATE_MEDIA_DIR"
 fi
 
 mkdir -p \
