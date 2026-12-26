@@ -65,35 +65,18 @@ install_if_changed() {
 # Required paths and folders
 ###############################################
 FASTGATE_MEDIA_DIR="$HOME/Fastgate/Media"
-OLD_VIDEOS="$(xdg-user-dir VIDEOS)"   # read before the update can reset it
 xdg-user-dirs-update
 
-# True if ~/Videos is a symlink to the Fastgate media folder
-is_fastgate_link() {
-	[[ -L "$HOME/Videos" && "$(readlink -m "$HOME/Videos")" == "$(readlink -m "$FASTGATE_MEDIA_DIR")" ]]
-}
-
-if [[ "${RUN_FASTGATE:-}" =~ ^[Yy]$ || "$OLD_VIDEOS" == "$FASTGATE_MEDIA_DIR" ]] || is_fastgate_link; then
-	# ls triggers the automount, if configured
-	if ls "$FASTGATE_MEDIA_DIR/" >/dev/null 2>&1 && findmnt -no FSTYPE -T "$FASTGATE_MEDIA_DIR" | grep -qxE 'cifs|smb3'; then
+# Run if requested now, or if ~/Videos already links to Fastgate
+if [[ "${RUN_FASTGATE:-}" =~ ^[Yy]$ || "$(readlink "$HOME/Videos")" == "$FASTGATE_MEDIA_DIR" ]]; then
+	# ls triggers the automount; findmnt confirms it is a network share
+	if ls "$FASTGATE_MEDIA_DIR/" &>/dev/null && findmnt -no FSTYPE -T "$FASTGATE_MEDIA_DIR" | grep -qxE 'cifs|smb3'; then
 		xdg-user-dirs-update --set VIDEOS "$FASTGATE_MEDIA_DIR"
-
-		# rmdir removes ~/Videos only if it is an empty directory
-		rmdir "$HOME/Videos" 2>/dev/null || true
-
-		# -T never creates the link inside an existing directory
-		if ln -sfnT "$FASTGATE_MEDIA_DIR" "$HOME/Videos"; then
-			echo "Videos linked to: $FASTGATE_MEDIA_DIR"
-		else
-			echo "$HOME/Videos is not empty - link not created" >&2
-		fi
+		rmdir "$HOME/Videos" 2>/dev/null || true   # only removes an empty directory
+		ln -sfnT "$FASTGATE_MEDIA_DIR" "$HOME/Videos" || echo "Videos link not created" >&2
 	else
 		echo "Fastgate not mounted - skipping Videos setup" >&2
-		# Restore the previous setting, if there was one
-		[[ "$OLD_VIDEOS" != "$HOME" ]] && xdg-user-dirs-update --set VIDEOS "$OLD_VIDEOS"
 	fi
-else
-	echo "Fastgate not requested - Videos left unchanged"
 fi
 
 mkdir -p \
