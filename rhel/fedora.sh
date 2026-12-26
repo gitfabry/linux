@@ -70,49 +70,6 @@ install_fonts() {
   fi
 }
 
-# Downloads the latest Starship release and verifies its SHA-256
-# checksum (published next to the tarball) before installing it.
-install_starship() {
-  local bin="/usr/local/bin/starship"
-  local base="https://github.com/starship/starship/releases/latest/download"
-  local asset="starship-x86_64-unknown-linux-gnu.tar.gz"
-  local curl_opts=(-fsSL --retry 5 --retry-delay 2 --retry-max-time 60
-                   --connect-timeout 15 --max-time 90)
-  local tmp expected actual
-
-  if [[ -x "$bin" ]]; then
-    echo "Starship already installed, skipping."
-    return 0
-  fi
-
-  tmp=$(mktemp -d)
-
-  if ! curl "${curl_opts[@]}" "$base/$asset" -o "$tmp/$asset" ||
-     ! curl "${curl_opts[@]}" "$base/$asset.sha256" -o "$tmp/$asset.sha256"; then
-    echo "WARNING: Could not download Starship; continuing without it."
-    rm -rf "$tmp"
-    return 0
-  fi
-
-  expected=$(awk '{print $1; exit}' "$tmp/$asset.sha256")
-  actual=$(sha256sum "$tmp/$asset" | awk '{print $1}')
-
-  if [[ -z "$expected" || "$expected" != "$actual" ]]; then
-    echo "WARNING: Starship checksum mismatch; skipping installation."
-    rm -rf "$tmp"
-    return 0
-  fi
-
-  if tar -xzf "$tmp/$asset" -C "$tmp" starship &&
-     install -m 755 "$tmp/starship" "$bin"; then
-    echo "Starship installed (checksum verified)."
-  else
-    echo "WARNING: Could not install Starship; continuing without it."
-  fi
-
-  rm -rf "$tmp"
-}
-
 ###############################################
 # Full Verbose Logging
 ###############################################
@@ -279,6 +236,49 @@ fi
 ###############################################
 # Starship
 ###############################################
+# Downloads the latest Starship release and verifies its SHA-256
+# checksum (published next to the tarball) before installing it.
+install_starship() {
+  local bin="/usr/local/bin/starship"
+  local base="https://github.com/starship/starship/releases/latest/download"
+  local asset="starship-x86_64-unknown-linux-gnu.tar.gz"
+  local curl_opts=(-fsSL --retry 5 --retry-delay 2 --retry-max-time 60
+                   --connect-timeout 15 --max-time 90)
+  local tmp expected actual
+
+  if [[ -x "$bin" ]]; then
+    echo "Starship already installed, skipping."
+    return 0
+  fi
+
+  tmp=$(mktemp -d)
+
+  if ! curl "${curl_opts[@]}" "$base/$asset" -o "$tmp/$asset" ||
+     ! curl "${curl_opts[@]}" "$base/$asset.sha256" -o "$tmp/$asset.sha256"; then
+    echo "WARNING: Could not download Starship; continuing without it."
+    rm -rf "$tmp"
+    return 0
+  fi
+
+  expected=$(awk '{print $1; exit}' "$tmp/$asset.sha256")
+  actual=$(sha256sum "$tmp/$asset" | awk '{print $1}')
+
+  if [[ -z "$expected" || "$expected" != "$actual" ]]; then
+    echo "WARNING: Starship checksum mismatch; skipping installation."
+    rm -rf "$tmp"
+    return 0
+  fi
+
+  if tar -xzf "$tmp/$asset" -C "$tmp" starship &&
+     install -m 755 "$tmp/starship" "$bin"; then
+    echo "Starship installed (checksum verified)."
+  else
+    echo "WARNING: Could not install Starship; continuing without it."
+  fi
+
+  rm -rf "$tmp"
+}
+
 install_starship
 
 ###############################################
