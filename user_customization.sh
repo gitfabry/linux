@@ -76,9 +76,17 @@ is_fastgate_link() {
 if [[ "${RUN_FASTGATE:-}" =~ ^[Yy]$ || "$OLD_VIDEOS" == "$FASTGATE_MEDIA_DIR" ]] || is_fastgate_link; then
 	# ls triggers the automount, if configured
 	if ls "$FASTGATE_MEDIA_DIR/" >/dev/null 2>&1 && findmnt -no FSTYPE -T "$FASTGATE_MEDIA_DIR" | grep -qxE 'cifs|smb3'; then
-		is_fastgate_link && rm "$HOME/Videos"
 		xdg-user-dirs-update --set VIDEOS "$FASTGATE_MEDIA_DIR"
-		echo "Videos directory configured: $FASTGATE_MEDIA_DIR"
+
+		# rmdir removes ~/Videos only if it is an empty directory
+		rmdir "$HOME/Videos" 2>/dev/null || true
+
+		# -T never creates the link inside an existing directory
+		if ln -sfnT "$FASTGATE_MEDIA_DIR" "$HOME/Videos"; then
+			echo "Videos linked to: $FASTGATE_MEDIA_DIR"
+		else
+			echo "$HOME/Videos is not empty - link not created" >&2
+		fi
 	else
 		echo "Fastgate not mounted - skipping Videos setup" >&2
 		# Restore the previous setting, if there was one
