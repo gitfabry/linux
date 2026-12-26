@@ -67,8 +67,20 @@ install_if_changed() {
 xdg-user-dirs-update
 
 if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
-    rm -rf "$HOME/Videos"
-    ln -sfn "$HOME/Fastgate/Media/" "$HOME/Videos"
+	FASTGATE_MEDIA_DIR="$HOME/Fastgate/Media"
+	if [[ ! -d "$FASTGATE_MEDIA_DIR" ]]; then
+		echo "Fastgate media directory not found: $FASTGATE_MEDIA_DIR" >&2
+		exit 1
+	fi
+
+	xdg-user-dirs-update --set VIDEOS "$FASTGATE_MEDIA_DIR"
+
+	if [[ -L "$HOME/Videos" ]]; then
+		VIDEO_LINK_TARGET="$(readlink "$HOME/Videos")"
+		if [[ "${VIDEO_LINK_TARGET%/}" == "$FASTGATE_MEDIA_DIR" ]]; then
+			rm "$HOME/Videos"
+		fi
+	fi
 fi
 
 mkdir -p \
