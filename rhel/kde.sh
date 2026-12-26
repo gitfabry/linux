@@ -77,5 +77,5 @@ dnf install -y "${KDE_PKGS[@]}"
 ###############################################
 # Display manager
 ###############################################
-systemctl enable plasmalogin
+systemctl enable --force plasmalogin.service
 systemctl set-default graphical.target
