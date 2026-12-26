@@ -161,7 +161,7 @@ if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
 	REPO_PATH="$HOME/Git/linux"
 	SOURCE_KEY="$HOME/Fastgate/Varie/github/id_ed25519"
 	DEST_KEY="$HOME/.ssh/id_ed25519"
-	REMOTE_URL="git@github.com:fabry76/linux.git"
+	REMOTE_URL="git@github.com:gitfabry/linux.git"
 
 	# Fastgate check
 	if [ ! -f "$SOURCE_KEY" ]; then
@@ -212,7 +212,7 @@ IdentitiesOnly yes'
 		echo "Inside repository: $(pwd)"
 
 		# Git config
-		git config --global user.name "fabry76"
+		git config --global user.name "gitfabry"
 		git config --global user.email "$GIT_USER_EMAIL"
 
 		# Remote setup
