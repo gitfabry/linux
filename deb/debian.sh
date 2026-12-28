@@ -83,19 +83,6 @@ run_installer_questions
 export DESKTOP_CHOICE
 
 ###############################################
-# System update command
-###############################################
-bash "$GIT_DIR/update.sh"
-apt-get update
-apt-get upgrade -y
-
-###############################################
-# Dependencies for key management & repositories
-###############################################
-apt_install gpg curl debconf-utils
-install -d -m 0755 /etc/apt/keyrings
-
-###############################################
 # Debian Repositories
 ###############################################
 # Disable legacy sources.list
@@ -133,10 +120,17 @@ EOF
 )"
 
 ###############################################
-# Update Repositories
+# Update Repositories and install Update.sh
 ###############################################
+bash "$GIT_DIR/update.sh"
 apt-get update
 apt-get -y upgrade
+
+###############################################
+# Dependencies for key management & repositories
+###############################################
+apt_install gpg curl debconf-utils
+install -d -m 0755 /etc/apt/keyrings
 
 ###############################################
 # Newer kernel from stable-backports
@@ -170,7 +164,7 @@ fi
 apt_install "${APT_TARGET[@]}" firmware-linux firmware-linux-nonfree firmware-misc-nonfree firmware-sof-signed firmware-realtek firmware-iwlwifi
 
 if grep -qs 0x8086 /sys/class/drm/card*/device/vendor; then
-    apt_install intel-media-va-driver
+    apt_install intel-media-va-driver-non-free
 fi
 
 if grep -qs 0x1002 /sys/class/drm/card*/device/vendor; then
@@ -247,7 +241,15 @@ fi
 ###############################################
 if [[ "$DISTROBOX" == "y" ]]; then
   apt_install distrobox
-  usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$TARGET_USER"
+
+  # Add subordinate IDs only if the user has none yet
+  if ! grep -q "^${TARGET_USER}:" /etc/subuid; then
+    usermod --add-subuids 100000-165535 "$TARGET_USER"
+  fi
+
+  if ! grep -q "^${TARGET_USER}:" /etc/subgid; then
+    usermod --add-subgids 100000-165535 "$TARGET_USER"
+  fi
 fi
 
 ##############################################
