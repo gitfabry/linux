@@ -109,6 +109,22 @@ ask_vscode() {
 }
 
 ###############################################
+# Debian backports kernel
+###############################################
+
+ask_backports_kernel() {
+    while :; do
+        read -rp "Do you want to enable the kernel from backports? (Y/n): " ENABLE_BACKPORTS_KERNEL
+        ENABLE_BACKPORTS_KERNEL="${ENABLE_BACKPORTS_KERNEL:-Y}"
+        [[ "$ENABLE_BACKPORTS_KERNEL" =~ ^([Yy]|[Nn])$ ]] && break
+        echo "Please answer y or n."
+    done
+
+    ENABLE_BACKPORTS_KERNEL="${ENABLE_BACKPORTS_KERNEL,,}"
+    echo
+}
+
+###############################################
 # Distrobox
 ###############################################
 
@@ -333,6 +349,9 @@ run_questions_fedora() {
 run_questions_debian() {
     # Desktop
     ask_desktop
+
+    # Debian backports kernel
+    ask_backports_kernel
 
     # Browsers
     ask_browsers

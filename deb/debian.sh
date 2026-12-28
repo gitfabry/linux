@@ -139,9 +139,35 @@ apt-get update
 apt-get -y upgrade
 
 ###############################################
+# Newer kernel from stable-backports
+###############################################
+APT_TARGET=()
+
+if [[ "$ENABLE_BACKPORTS_KERNEL" == "y" ]]; then
+    echo
+    echo "Installing kernel from $DEBIAN_CODENAME-backports..."
+
+    # No pin file needed: APT only takes backports when asked,
+    # then keeps those packages updated from backports
+    write_if_changed /etc/apt/sources.list.d/backports.sources "$(cat << EOF
+Types: deb
+URIs: https://deb.debian.org/debian/
+Suites: $DEBIAN_CODENAME-backports
+Components: main non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+EOF
+)"
+
+    apt-get update
+
+    APT_TARGET=(-t "$DEBIAN_CODENAME-backports")
+    apt_install "${APT_TARGET[@]}" linux-image-amd64
+fi
+
+###############################################
 # Initial Firmware, Drivers and Utilities
 ###############################################
-apt_install firmware-linux firmware-linux-nonfree firmware-misc-nonfree firmware-sof-signed firmware-realtek firmware-iwlwifi
+apt_install "${APT_TARGET[@]}" firmware-linux firmware-linux-nonfree firmware-misc-nonfree firmware-sof-signed firmware-realtek firmware-iwlwifi
 
 if grep -qs 0x8086 /sys/class/drm/card*/device/vendor; then
     apt_install intel-media-va-driver

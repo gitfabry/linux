@@ -34,9 +34,6 @@ case "$DISTRO" in
     debian)
         apt-get install -y --no-install-recommends \
             gnome-core \
-            ptyxis \
-            showtime \
-            papers \
             gnome-software-plugin-deb \
             gnome-software-plugin-fwupd \
             gnome-themes-extra \
@@ -44,17 +41,6 @@ case "$DISTRO" in
             gnome-shell-extension-dash-to-panel \
             gnome-shell-extension-desktop-icons-ng \
             low-memory-monitor
-        ;;
-
-    ubuntu)
-        apt-get install -y \
-            ubuntu-desktop-minimal \
-            language-selector-gnome
-        ;;
-
-    *)
-        echo "ERROR: Unsupported distribution: $DISTRO" >&2
-        exit 1
         ;;
 esac
 
@@ -86,7 +72,5 @@ systemctl set-default graphical.target
 if [[ "$DISTRO" == "ubuntu" ]]; then
     snap install \
         pinta \
-        snap-store \
-        desktop-security-center \
         transmission
 fi
