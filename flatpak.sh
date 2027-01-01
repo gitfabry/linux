@@ -185,6 +185,10 @@ case "$DESKTOP_ENV" in
         ;;
 esac
 
+if [[ "$PACKAGE_MANAGER" == "pacman" ]]; then
+    FLATPAK_APPS+=("org.onlyoffice.desktopeditors")
+fi
+
 ###############################################
 # Install Flatpak applications
 ###############################################
