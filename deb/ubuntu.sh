@@ -231,28 +231,9 @@ for ((attempt=1; attempt<=RESTRICTED_ATTEMPTS; attempt++)); do
 done
 
 ###############################################
-# Office
+# Office Suite
 ###############################################
-if [[ "$INSTALL_OFFICE" == "1" ]] &&
-   ! snap list onlyoffice-desktopeditors >/dev/null 2>&1; then
-    snap install onlyoffice-desktopeditors
-fi
-
-case "$INSTALL_OFFICE" in
-    1)
-        echo "ONLYOFFICE Snap installation completed."
-        ;;
-    2)
-    bash "$GIT_DIR/nextcloud.sh"
-        ;;
-    3)
-        echo "Skipping office suite installation."
-        ;;
-    *)
-        echo "ERROR: Unsupported office suite choice: $INSTALL_OFFICE" >&2
-        exit 1
-        ;;
-esac
+bash "$GIT_DIR/nextcloud.sh"
 
 ###############################################
 # Visual Studio Code

@@ -75,26 +75,6 @@ ask_browsers() {
 }
 
 ###############################################
-# Office suite
-###############################################
-
-ask_office() {
-    while :; do
-        echo "Which office suite would you like to install?"
-        echo "1) ONLYOFFICE"
-        echo "2) Nextcloud Office"
-        echo "3) None"
-        echo
-        echo "Please enter 1 for ONLYOFFICE, 2 for Nextcloud Office, or 3 for none."
-        echo
-        read -rp "Selection: " INSTALL_OFFICE
-        INSTALL_OFFICE="${INSTALL_OFFICE:-2}"
-        [[ "$INSTALL_OFFICE" =~ ^[123]$ ]] && break
-    done
-    echo
-}
-
-###############################################
 # Visual Studio Code
 ###############################################
 
@@ -285,9 +265,6 @@ run_questions_arch() {
     # Flatpak (never asked, always yes)
     INSTALL_FLATPAK="y"
 
-    # Office suite
-    ask_office
-
     # Distrobox
     ask_distrobox
 
@@ -319,9 +296,6 @@ run_questions_fedora() {
 
     # Flatpak (never asked, always yes)
     INSTALL_FLATPAK="y"
-
-    # Office suite
-    ask_office
 
     # Distrobox
     ask_distrobox
@@ -359,9 +333,6 @@ run_questions_debian() {
     # Flatpak (never asked, always yes)
     INSTALL_FLATPAK="y"
 
-    # Office suite
-    ask_office
-
     # Distrobox (not offered on Debian, so it must be set here)
     DISTROBOX="n"
 
@@ -396,9 +367,6 @@ run_questions_ubuntu() {
 
     # Flatpak (disabled, Snap is used instead)
     INSTALL_FLATPAK="n"
-
-    # Office suite
-    ask_office
 
     # Distrobox (not offered on Ubuntu, so it must be set here)
     DISTROBOX="n"

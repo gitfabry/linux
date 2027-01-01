@@ -59,24 +59,11 @@ case "$DESKTOP_CHOICE" in
 esac
 
 ###############################################
-# Office suite
+# Flatpak
 ###############################################
-if [[ "$INSTALL_FLATPAK" =~ ^[Yy]$ ]] || [[ "$INSTALL_OFFICE" == "1" ]]; then
-    bash "$GIT_DIR/flatpak.sh" "$TARGET_USER" "$INSTALL_OFFICE"
+if [[ "$INSTALL_FLATPAK" =~ ^[Yy]$ ]]; then
+    bash "$GIT_DIR/flatpak.sh" "$TARGET_USER"
 fi
-
-case "$INSTALL_OFFICE" in
-    1)
-        echo "ONLYOFFICE Flatpak installation completed."
-        ;;
-    2)
-        echo "Nextcloud Office is not available through Arch repositories."
-        echo "Skipping Nextcloud Office installation on Arch."
-        ;;
-    3)
-        echo "Skipping office suite installation."
-        ;;
-esac
 
 ###############################################
 # Desktop services

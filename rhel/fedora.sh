@@ -155,27 +155,16 @@ for browser in "${BROWSERS[@]}"; do
 done
 
 ###############################################
-# Office
+# Flatpak and Applications
 ###############################################
-if [[ "$INSTALL_FLATPAK" =~ ^[Yy]$ ]] || [[ "$INSTALL_OFFICE" == "1" ]]; then
-    bash "$GIT_DIR/flatpak.sh" "$TARGET_USER" "$INSTALL_OFFICE"
+if [[ "$INSTALL_FLATPAK" =~ ^[Yy]$ ]]; then
+    bash "$GIT_DIR/flatpak.sh" "$TARGET_USER"
 fi
 
-case "$INSTALL_OFFICE" in
-    1)
-        echo "ONLYOFFICE Flatpak installation completed."
-        ;;
-    2)
-    bash "$GIT_DIR/nextcloud.sh"
-        ;;
-    3)
-        echo "Skipping office suite installation."
-        ;;
-    *)
-        echo "ERROR: Unsupported office suite choice: $INSTALL_OFFICE" >&2
-        exit 1
-        ;;
-esac
+###############################################
+# Office suite
+###############################################
+bash "$GIT_DIR/nextcloud.sh"
 
 ###############################################
 # Visual Studio Code
