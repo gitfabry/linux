@@ -221,22 +221,21 @@ run_as_user flatpak override \
 ###############################################
 # Torrent app security overrides
 ###############################################
-case "$DESKTOP_ENV" in
-    none|kde|gnome)
-        run_as_user flatpak override \
-            --user \
-            "$Torrent_App" \
-            --nofilesystem=host \
-            --nodevice=all \
-            --nosocket=x11 \
-            --nosocket=fallback-x11 \
-            --nosocket=pcsc \
-            --nosocket=cups \
-            --unshare=ipc \
-            --no-talk-name='org.gtk.vfs.*' \
-            --talk-name=org.freedesktop.ScreenSaver
-        ;;
-esac
+run_as_user flatpak override \
+    --user \
+    "$Torrent_App" \
+    --nofilesystem=host \
+    --nofilesystem=home \
+    --nofilesystem=/media \
+    --nofilesystem=/mnt \
+    --nodevice=all \
+    --nosocket=x11 \
+    --nosocket=fallback-x11 \
+    --nosocket=pcsc \
+    --nosocket=cups \
+    --unshare=ipc \
+    --no-talk-name='org.gtk.vfs.*' \
+    --talk-name=org.freedesktop.ScreenSaver
 
 ###############################################
 # Finished
